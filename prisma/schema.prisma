@@ -1,0 +1,31 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Entry {
+  id              String   @id @default(cuid())
+  date            DateTime @unique
+  content         String
+  quickMood       Int
+  moodScore       Int?
+  dominantEmotion String?
+  emotions        String?
+  aiNote          String?
+  reflection      String?
+  alertLevel      String?
+  createdAt       DateTime @default(now())
+}
+
+model WeeklyReflection {
+  id        String   @id @default(cuid())
+  weekStart DateTime @unique
+  summary   String
+  themes    String
+  question  String
+  createdAt DateTime @default(now())
+}

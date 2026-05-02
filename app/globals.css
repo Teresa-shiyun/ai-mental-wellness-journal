@@ -1,0 +1,40 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+html, body {
+  background: #0b1020;
+  color: #e7ecff;
+}
+
+body {
+  font-feature-settings: "ss01", "cv01";
+}
+
+.line-clamp-3 {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Override md-editor default backgrounds for our dark theme */
+.w-md-editor {
+  background: #121a33 !important;
+  border: 1px solid #1f2a4a !important;
+  box-shadow: none !important;
+}
+.w-md-editor-toolbar {
+  background: #0b1020 !important;
+  border-bottom: 1px solid #1f2a4a !important;
+}
+.w-md-editor-text-pre,
+.w-md-editor-text-input,
+.w-md-editor-text {
+  color: #e7ecff !important;
+  -webkit-text-fill-color: #e7ecff !important;
+}
