@@ -86,7 +86,7 @@ Without `ANTHROPIC_API_KEY`, the app uses deterministic mock analysis.
 
 ## Screenshots / Results Preview
 
-TODO: add screenshots for the dashboard, journal editor and weekly reflection page.
+![AI Mental Wellness Journal dashboard](docs/assets/mental-wellness-home.png)
 
 ## Future Improvements / 后续改进
 
