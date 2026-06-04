@@ -1,141 +1,107 @@
-# AI Mental Wellness Journal
+# AI Mental Wellness Journal / 情绪日记分析工具
 
-> A private daily journal that turns free-text entries into mood scores, emotion vectors, and gentle weekly reflections — using the **Anthropic Claude API**. Built with Next.js 14 + Prisma + SQLite.
+## Overview / 项目简介
 
-![Next.js](https://img.shields.io/badge/Next.js-14-black) ![TypeScript](https://img.shields.io/badge/TypeScript-5-blue) ![Claude](https://img.shields.io/badge/Claude-claude--haiku--4--5-orange) ![License](https://img.shields.io/badge/license-MIT-green)
+AI Mental Wellness Journal is a private journaling app built with Next.js, Prisma and SQLite. Users write daily entries, then the app shows mood trends, emotion breakdowns and short reflective notes. It can run with deterministic mock analysis, or call the Anthropic API when a key is configured.
 
-⚠️ **Not a medical product.** This is a reflective companion, not a therapist or diagnostic tool. If you are in crisis, please reach out to a trusted person or a local helpline (resources at the bottom of this README and inside the app).
+AI Mental Wellness Journal 是一个情绪日记分析项目，使用 Next.js、Prisma 和 SQLite 构建。用户可以记录每日内容，页面会展示心情趋势、情绪维度和简短反思。项目支持无 API key 的 mock 模式，也可以在配置 Anthropic API 后调用真实模型。
 
----
+This is not a medical or therapy product. The reflections are only for personal review.
 
-## Features
+这个项目不是医疗或心理治疗产品，生成内容只适合个人复盘参考。
 
-- **Daily journal** — Markdown editor, quick mood emoji selector, one entry per day
-- **AI emotion analysis** — every entry is scored for `mood (-5..5)`, broken down across 6 emotions (joy, calm, surprise, sadness, fear, anger), and given a 50-100 word gentle reflection
-- **30-day mood trend chart** — Recharts line chart with reference line at 0
-- **7-day emotion radar** — running average of the 6-axis emotion vector
-- **On-demand weekly reflection** — pulls the last 7 entries and generates a 120-180 word summary plus an open-ended question for the next week
-- **Crisis-signal detection** — defense-in-depth: a regex pre-filter and an LLM-side instruction. If signals are detected, the entry view shows a banner with helpline numbers
-- **Mock fallback** — if `ANTHROPIC_API_KEY` is not set, a deterministic mock keeps the demo working so anyone can clone and explore
-- **30-entry seed dataset** — populated dashboard on first run
+## Why I Built This / 项目背景
 
-### Coming soon (planned v2)
+I built this as a personal full-stack practice project. I wanted to combine a CRUD workflow, charts, database modelling and careful AI safety wording in one app.
 
-- Private mode (client-side AES-256 encryption with PBKDF2)
-- PDF monthly report export
-- Habit tracking + AI-suggested positive habits
-- Voice-to-text entry input
-- Multi-user auth via NextAuth
+这个项目是我的个人全栈练习。我希望在一个项目里同时练习 CRUD、图表展示、数据库建模，以及更谨慎的 AI 安全文案设计。
 
----
+## My Contributions / 我的工作
 
-## Architecture
+- Built journal creation, listing, detail and dashboard pages with the Next.js App Router.
+- Modelled journal entries with Prisma and SQLite.
+- Implemented mood trend and emotion visualisations with Recharts.
+- Added mock analysis so the project can be tested without an API key.
+- Added Anthropic API integration behind a single `lib/claude.ts` wrapper.
+- Added crisis-signal checks and clear non-medical disclaimers in the UI and prompts.
+- Documented prompt and architecture notes in `docs/`.
 
-```
-┌─────────────────────────────────────────────────┐
-│                  Browser (UI)                    │
-│  /dashboard  /journal/new  /journal/[id]  /reflect│
-└────────────────┬────────────────────────────────┘
-                 │ fetch
-                 ▼
-┌─────────────────────────────────────────────────┐
-│        Next.js Route Handlers (App Router)       │
-│  /api/entries   /api/trends   /api/reflect       │
-└────────┬────────────────────────────┬───────────┘
-         │                            │
-         ▼                            ▼
-   ┌───────────┐              ┌──────────────┐
-   │  Prisma   │              │  lib/claude  │
-   │  + SQLite │              │  (with mock) │
-   └───────────┘              └──────┬───────┘
-                                     │
-                                     ▼
-                              ┌──────────────┐
-                              │ Anthropic    │
-                              │ Claude API   │
-                              │ (haiku-4-5)  │
-                              └──────────────┘
-```
+- 使用 Next.js App Router 完成日记创建、列表、详情和仪表盘页面。
+- 使用 Prisma 和 SQLite 设计并保存日记数据。
+- 使用 Recharts 展示心情趋势和情绪维度图表。
+- 实现 mock 分析模式，让项目无需 API key 也能体验主要流程。
+- 将 Anthropic API 调用集中封装在 `lib/claude.ts`。
+- 加入危机信号检测和非医疗用途提示，避免把项目包装成诊断工具。
+- 在 `docs/` 中整理 prompt 和架构说明。
 
-Plaintext journal content lives in: browser memory → in-flight HTTPS → SQLite (server). When `ANTHROPIC_API_KEY` is set, the entry text is also sent to Anthropic at analysis time and not retained server-side beyond the model's context window. Prompts in [docs/PROMPTS.md](./docs/PROMPTS.md). System architecture in [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md).
+## Tech Stack / 技术栈
 
----
+- Next.js 14
+- React 18
+- TypeScript
+- Prisma
+- SQLite
+- Tailwind CSS
+- Recharts
+- Zod
+- Anthropic SDK
 
-## Tech stack
+## Features / 主要功能
 
-| Layer | Choice |
-|---|---|
-| Framework | Next.js 14 (App Router) + TypeScript |
-| Styling | Tailwind CSS (custom dark theme) |
-| Database | SQLite via Prisma |
-| AI | `@anthropic-ai/sdk` → `claude-haiku-4-5` |
-| Charts | Recharts |
-| Markdown | `@uiw/react-md-editor` |
-| Validation | Zod |
+- Daily Markdown journal entries.
+- Mood score and six-emotion breakdown.
+- 30-day mood trend chart.
+- 7-day emotion radar / summary views.
+- Weekly reflection based on recent entries.
+- Seed data for a populated local dashboard.
+- Mock mode when `ANTHROPIC_API_KEY` is not set.
+- Basic crisis-signal detection with safety resources.
 
----
+## Results / 项目成果
 
-## Quickstart
+The app can be run locally with seeded data and mock analysis. With a valid API key, the same UI can request live AI reflections. The main outcome is a working full-stack prototype that connects journaling, persistence, charts and guarded AI output.
+
+项目可以在本地用 seed 数据和 mock 分析运行。配置有效 API key 后，同一套界面可以请求真实模型生成反思内容。当前成果是一个完整的全栈原型，把日记记录、数据持久化、图表和带约束的 AI 输出串在一起。
+
+## How to Run / 如何运行
 
 ```bash
-# 1. Clone & install
 npm install
-
-# 2. Set up the database (creates dev.db, seeds 30 entries)
 npm run db:setup
-
-# 3. Run dev server
 npm run dev
 ```
 
-Open <http://localhost:3000> — you'll land on a populated dashboard.
+Open <http://localhost:3000>.
 
-### Using real Claude AI
+Optional `.env.local`:
 
-Without an API key the app runs against a deterministic mock so the demo still works. To use the real Claude API:
+```bash
+DATABASE_URL="file:./dev.db"
+ANTHROPIC_API_KEY=
+```
 
-1. Get an API key at <https://console.anthropic.com>
-2. Create `.env.local`:
-   ```
-   ANTHROPIC_API_KEY=sk-ant-...
-   DATABASE_URL="file:./dev.db"
-   ```
-3. Restart `npm run dev`. The yellow "Mock mode" pill on the dashboard will disappear.
+Without `ANTHROPIC_API_KEY`, the app uses deterministic mock analysis.
 
-The mock vs. real path is centralized in [lib/claude.ts](./lib/claude.ts) — `isUsingMock()` decides at request time.
+如果不配置 `ANTHROPIC_API_KEY`，项目会使用 mock 分析，方便本地演示和测试。
 
----
+## Screenshots / Results Preview
 
-## Prompt engineering
+TODO: add screenshots for the dashboard, journal editor and weekly reflection page.
 
-System prompts are first-class artifacts in this repo, kept in [lib/prompts.ts](./lib/prompts.ts) and explained in [docs/PROMPTS.md](./docs/PROMPTS.md). Two key prompts:
+## Future Improvements / 后续改进
 
-- `ENTRY_ANALYSIS_SYSTEM` — strict-JSON output enforcing a Zod schema, with built-in self-harm escalation and an explicit "no medical advice" guardrail
-- `WEEKLY_REFLECTION_SYSTEM` — themed summary across 1-7 entries, ending with `"This is reflection, not diagnosis."` enforced verbatim
+- Add tests for API routes, Prisma queries and prompt output parsing.
+- Add optional client-side encryption before storing journal text.
+- Add export for monthly personal review reports.
+- Improve privacy notes before any hosted deployment.
+- Add authentication only if the app becomes multi-user.
 
-Both prompts are validated client-side against Zod schemas, with one retry on schema violation before falling back to the mock.
+## What I Learned / 我的收获
 
----
+This project made me think more carefully about sensitive user data. Even for a portfolio app, wording, storage choices and fallback behaviour matter when the content is personal.
 
-## Deploy to Vercel
+这个项目让我更认真地思考敏感数据处理。即使只是作品集项目，只要涉及个人日记，文案边界、存储方式和降级逻辑都需要谨慎设计。
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/Teresa-shiyun/ai-mental-wellness-journal&env=ANTHROPIC_API_KEY,DATABASE_URL)
+## License / 许可证
 
-For multi-user production deployments, swap SQLite for Turso, Postgres, or Vercel Postgres — the only change is `DATABASE_URL` and `provider` in `prisma/schema.prisma`.
-
----
-
-## Ethics & safety
-
-- **Not medical advice.** Every AI output ships with a "reflection, not diagnosis" footer. Prompts forbid pathologizing language.
-- **Crisis detection.** A regex pre-filter (see [lib/crisis.ts](./lib/crisis.ts)) and the LLM both watch for self-harm signals; either one trips the alert banner.
-- **Resources** — also linked inside the app:
-  - 🇨🇳 北京心理危机研究中心 — `010-82951332`
-  - 🇺🇸 988 Suicide & Crisis Lifeline — `988`
-  - 🌍 IASP Crisis Centres — <https://www.iasp.info/resources/Crisis_Centres/>
-
----
-
-## License
-
-MIT — see [LICENSE](./LICENSE).
+MIT. See [LICENSE](LICENSE).

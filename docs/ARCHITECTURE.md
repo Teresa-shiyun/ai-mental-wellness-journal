@@ -2,9 +2,9 @@
 
 ## Goals
 
-1. **Demo-able with zero credentials** — anyone can `git clone` the repo, run `npm run db:setup && npm run dev`, and see a populated dashboard with realistic data and working AI analysis.
-2. **Real AI as a one-line upgrade** — adding `ANTHROPIC_API_KEY` to `.env.local` flips the entire app from mock to live Claude with no code changes.
-3. **Honest about what it is.** The system is built to refuse the role of "AI therapist" at every layer: prompt rules, regex pre-filter, UI footer, README disclaimer.
+1. **Run locally without credentials** — after `npm run db:setup && npm run dev`, the seed data and mock analysis make the dashboard usable.
+2. **Optional live model path** — adding `ANTHROPIC_API_KEY` to `.env.local` switches analysis from mock output to the Anthropic API.
+3. **Clear safety boundary** — prompt rules, regex checks, UI copy and README notes all avoid presenting the app as therapy or diagnosis.
 
 ## Stack
 
@@ -12,7 +12,7 @@
 |---|---|---|
 | Framework | Next.js 14 (App Router) | One repo for UI + API; server components keep DB queries off the client |
 | DB | SQLite via Prisma | Zero-config for portfolio demo; trivial swap to Postgres for prod |
-| AI | Anthropic Claude (`claude-haiku-4-5`) | Cheap and fast for per-entry analysis |
+| AI | Anthropic Claude (`claude-haiku-4-5`) | Used for optional per-entry analysis |
 | Charts | Recharts | Good defaults, declarative |
 
 ## Data flow — writing an entry
@@ -72,7 +72,7 @@ function getClient() {
 }
 ```
 
-The mock is deterministic-ish: keyword counts drive the mood score, and a phase-aware reflection template is selected. It produces plausible-looking output suitable for demos and UI development without an API key.
+The mock is deterministic: keyword counts drive the mood score, and a phase-aware reflection template is selected. It is mainly for demos and UI development without an API key.
 
 ## Privacy boundary
 
@@ -82,7 +82,7 @@ For the MVP:
 - When the API key is set, plaintext is also sent to Anthropic for analysis (per their data usage terms).
 - We do **not** log entry content server-side beyond Prisma's normal storage.
 
-A v2 "Private Mode" (client-side AES-256-GCM with a PBKDF2-derived key) is planned. In that mode, the server stores ciphertext only; analysis still requires plaintext to leave the browser, but no plaintext is persisted server-side.
+A possible "Private Mode" would encrypt entries on the client before storage. Live model analysis would still need plaintext at request time, so this would need careful UX and privacy wording.
 
 ## Out of scope (deliberately) for the MVP
 
@@ -92,4 +92,4 @@ A v2 "Private Mode" (client-side AES-256-GCM with a PBKDF2-derived key) is plann
 - Habit tracking
 - Voice input
 
-These are tracked as "Coming soon" in the README.
+These are future ideas rather than completed features.

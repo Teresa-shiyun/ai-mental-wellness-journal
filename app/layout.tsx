@@ -16,7 +16,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Nav />
         <main className="max-w-5xl mx-auto px-6 py-8">{children}</main>
         <footer className="max-w-5xl mx-auto px-6 py-8 text-xs text-muted text-center">
-          Built with Next.js · Claude · Prisma · Recharts. AI reflections, not medical diagnosis.
+          Built by Shiyun Ni with Next.js, Prisma and Recharts. Reflections are not medical diagnosis.
         </footer>
       </body>
     </html>

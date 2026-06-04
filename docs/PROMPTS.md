@@ -1,13 +1,13 @@
 # Prompt Engineering Notes
 
-This document is the human-readable companion to [`lib/prompts.ts`](../lib/prompts.ts). The prompts are intentionally short, schema-strict, and ethically scoped. They are the load-bearing artifacts that decide whether the app is a thoughtful reflective companion or a vague chatbot.
+This document explains the prompts in [`lib/prompts.ts`](../lib/prompts.ts). The prompts are short, schema-strict and scoped to personal reflection rather than advice or diagnosis.
 
 ## Design principles
 
-1. **Strict JSON output.** Every prompt enforces a Zod-validated schema. Free-form prose from an LLM is the enemy of a stable UI.
+1. **Strict JSON output.** Every prompt targets a Zod-validated schema so the UI can handle responses predictably.
 2. **Refusal of clinical authority.** "Not a doctor or therapist. Does not diagnose, prescribe, or interpret medical conditions." This appears in every system prompt. Prompts also forbid pathologizing language ("depression", "anxiety disorder" as labels).
 3. **Crisis escalation built in.** Prompts include an explicit branch: if self-harm or acute crisis signals are detected, set `alertLevel: "high"` and surface support language. We OR this with a regex pre-filter ([`lib/crisis.ts`](../lib/crisis.ts)) so neither layer is a single point of failure.
-4. **Tone over content.** "Warm, observational rather than prescriptive. Second person. End with an open-ended question." We constrain *how* the model speaks more than *what* it says.
+4. **Tone over content.** "Warm, observational rather than prescriptive. Second person. End with an open-ended question." The model should notice patterns, not tell the user what to do.
 
 ## `ENTRY_ANALYSIS_SYSTEM`
 
@@ -28,7 +28,7 @@ Per-entry analysis. Returns the structured object stored on the `Entry` row.
 
 **Why these axes?** A six-axis basic-emotion vector (a flattened, journal-appropriate version of Plutchik / Ekman) is small enough to render as a radar chart and big enough to capture emotional texture without over-claiming. The integer `moodScore` is a deliberately coarse summary the user can scan quickly.
 
-**Why the open-ended question?** It tilts the experience away from "AI tells you what you feel" toward "AI helps you keep noticing." Closed answers feel like verdicts.
+**Why the open-ended question?** It keeps the output closer to reflection than judgement. Closed answers can feel too final for this use case.
 
 ## `WEEKLY_REFLECTION_SYSTEM`
 
@@ -42,7 +42,7 @@ Aggregates the last 7 entries into:
 }
 ```
 
-The verbatim closing sentence is enforced in the prompt because models tend to drift toward conclusive-sounding endings. Forcing a literal disclaimer is the cheapest way to prevent that drift.
+The verbatim closing sentence is enforced in the prompt because model outputs can drift toward conclusive-sounding endings.
 
 **Themes as tags** — short kebab-case strings render cleanly as chips and also serve as a future indexing dimension (you could surface "weeks where 'sleep' appeared" later).
 
@@ -50,7 +50,7 @@ The verbatim closing sentence is enforced in the prompt because models tend to d
 
 Every LLM response goes through:
 
-1. `extractJson()` — strips code fences, finds the first `{...}` block. LLMs love wrapping JSON in prose despite instructions.
+1. `extractJson()` — strips code fences and finds the first `{...}` block.
 2. `JSON.parse()` — first failure point.
 3. Zod schema parse — second failure point. Catches valid JSON with wrong shape.
 4. **One retry** on either failure.
@@ -58,10 +58,10 @@ Every LLM response goes through:
 
 ## Things considered and rejected
 
-- **Streaming reflections.** Tempting for UX, but the schema-strict JSON contract makes streaming awkward. Deferred to v2 along with the per-character emotion ramp animation.
-- **Few-shot examples in prompts.** Not used — Claude follows JSON schemas reliably without them, and few-shot would inflate token cost on every call. If schema violations become common in production, this is the first lever to add.
+- **Streaming reflections.** Useful for UX, but awkward with the strict JSON contract.
+- **Few-shot examples in prompts.** Not used in the current version. If schema errors become common, this would be one option to test.
 - **Long-form "AI therapist" mode.** Considered and explicitly rejected. The product is a journal that *gently* surfaces patterns, not a chatbot.
 
 ## Cost notes
 
-Using `claude-haiku-4-5` at current pricing, a per-entry analysis is well under $0.001. A 7-entry weekly reflection is similar. For a single user journaling daily, monthly LLM cost is on the order of a few cents.
+No fixed cost estimate is included here because model pricing can change. The app keeps mock mode available so the UI can be tested without making paid API calls.
